@@ -1,0 +1,12 @@
+*.exe
+*.o
+*.out
+cinebook
+
+#  In CINEBOOK-/.gitignore, the * is a wildcard meaning "any file name". Each line tells Git
+#   which files to ignore:
+#   • *.exe — Any Windows executable file (like cinebook.exe or a.exe).
+#   • *.o — Any object file (temporary machine-code files like Movie.o or main.o created during
+#   compilation).
+#   • *.out — Default compiled program files on Linux/macOS (like a.out).
+#   • cinebook — The compiled program named cinebook (with no extension, on Linux/macOS).
