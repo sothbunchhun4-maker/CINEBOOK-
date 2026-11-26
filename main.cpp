@@ -119,6 +119,7 @@ void userAccountMenu(UserAccount &user){
         cout<<"Choose an option: ";cin>>userChoice;
 
         if(userChoice == 1){
+            
             string name, phone, username, password;
             cin.ignore();
             cout<<"Enter Full Name: ";getline(cin, name);
