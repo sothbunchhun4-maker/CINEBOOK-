@@ -123,14 +123,17 @@ void userAccountMenu(UserAccount &user){
         cout<<"Choose an option: ";cin>>userChoice;
 
         if(userChoice == 1){
-            
-            string name, phone, username, password;
+
+            int age;
+            string name, phone, username, password ,email;
             cin.ignore();
             cout<<"Enter Full Name: ";getline(cin, name);
+            cout<<"Enter Age:";cin>>age;
+            cout<<"Enter email:";cin>>email;
             cout<<"Enter Phone: ";cin>>phone;
             cout<<"Enter Username: ";cin>>username;
             cout<<"Enter Password: ";cin>>password;
-            user.registerUser(username, password, name, phone);
+            user.registerUser(username, password, name , email , phone , age);
 
         }else if(userChoice == 2){
             string username, password;

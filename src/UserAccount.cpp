@@ -35,6 +35,7 @@ bool UserAccount::registerUser(string u, string p, string f, string ph, string e
         }else{
             throw(a);
         }
+        
     }catch(int age){
         cout<<"Access denied - You must be at least 18 years old.\n";
         cout<<"Your age is "<<age<<endl;
