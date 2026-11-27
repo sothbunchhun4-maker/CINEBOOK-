@@ -1,6 +1,9 @@
 #ifndef SEAT_STACK_H
 #define SEAT_STACK_H
 
+#include <string>
+using namespace std;
+
 class SeatStack {
 public:
     int row[50];

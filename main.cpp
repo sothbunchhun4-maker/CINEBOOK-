@@ -1,10 +1,13 @@
 #include <iostream>
 #include <string>
+#include "BookingCSV.h"
 #include "Movie.h"
 #include "Auditorium.h"
 #include "SeatStack.h"
 #include "Ticket.h"
 #include "UserAccount.h"
+#include <cctype>
+
 using namespace std;
 
 void addMovieMenu(MovieList &movies) {
@@ -32,9 +35,8 @@ void bookSeatMenu(Auditorium &room, SeatStack &undo) {
     cout<<"Enter Row (A-E): ";cin>>r;
     cout<<"Enter Column (1-10): ";cin>>c;
 
-    if(r>='a'&&r<='z'){
-        r=r-32;
-    }
+    r = toupper(r); //to upper letter.
+
     int R=r-'A';
     if (room.bookSeat(R, c - 1)) {
         undo.push(R, c - 1);
@@ -48,7 +50,12 @@ void undoSeatMenu(Auditorium &room, SeatStack &undo) {
     }
 }
 
-void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &user){
+void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &user , BookingCSV &csv){
+    if (!user.isLoggedIn()){
+        cout<<"Please log in or register (age > 18) before checking out!"<<endl;
+        return;
+    }
+
     if (undo.isEmpty()){
         cout<<endl;
         cout<<"You haven't booked any seats yet!"<<endl;
@@ -95,10 +102,24 @@ void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccoun
 
     // Save to booking history if user is logged in
 
-    if (user.isLoggedIn()) {
-        string record = ticket.makeRecord(selected->title, selected->price, selectedTime, totalSeats);
-        user.addHistory(record);
+    string seatList = undo.getFormattedSeats();
+    double totalPayment = selected->price * totalSeats;
+
+    string bookID = csv.saveBooking(
+        user.current->fullName,
+        user.current->email,
+        user.current->phone,
+        user.current->age,
+        seatList,
+        totalPayment
+    );
+
+    if (!bookID.empty()) {
+        cout << "Booking saved to CSV! Booking ID: " << bookID << endl;
     }
+
+    string record = ticket.makeRecord(selected->title, selected->price, selectedTime, totalSeats);
+    user.addHistory(record);
 
     undo.clear();
 }
@@ -159,6 +180,7 @@ int main(){
     SeatStack undo;
     Ticket ticket;
     UserAccount user;
+    BookingCSV csv;
 
     int choice = 0;
 
@@ -193,7 +215,7 @@ int main(){
                 undoSeatMenu(room, undo);
                 break;
             case 5:
-                checkoutMenu(movies, undo, ticket, user);
+                checkoutMenu(movies, undo, ticket, user , csv);
                 break;
             case 6:
                 userAccountMenu(user);
