@@ -15,13 +15,15 @@ void SeatStack::push(int r, int c) {
 }
 
 bool SeatStack::pop(int &r, int &c) {
-    if (top == -1) {
+    if (top == -1){
         cout << "Nothing to undo." << endl;
         return false;
     }
+
     r = row[top];
     c = col[top];
     top--;
+    
     return true;
 }
 
@@ -35,4 +37,16 @@ int SeatStack::count() {
 
 void SeatStack::clear() {
     top = -1;
+}
+
+string SeatStack::getFormattedSeats(){
+    string list;
+    for (int i = 0; i <= top; i++) {
+        if (i > 0) {
+            list += ";";
+        }
+        char letter = 'A' + row[i];
+        list += string(1, letter) + to_string(col[i] + 1);
+    }
+    return list;
 }

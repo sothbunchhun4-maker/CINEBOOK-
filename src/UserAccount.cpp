@@ -2,11 +2,13 @@
 #include <iostream>
 using namespace std;
 
-UserNode::UserNode(string u, string p, string f, string ph) {
+UserNode::UserNode(string u, string p, string f,string em ,string ph , int a) {
     username = u;
     password = p;
     fullName = f;
+    email = em;
     phone = ph;
+    age = a;
     bookingHistory = "";
     next = nullptr;
 }
@@ -25,17 +27,33 @@ UserAccount::~UserAccount() {
     }
 }
 
-void UserAccount::registerUser(string u, string p, string f, string ph) {
+bool UserAccount::registerUser(string u, string p, string f, string ph, string em , int a) {
+
+    try{
+        if(a > 18){
+            cout<<"You can register!\n";
+        }else{
+            throw(a);
+        }
+    }catch(int age){
+        cout<<"Access denied - You must be at least 18 years old.\n";
+        cout<<"Your age is "<<age<<endl;
+        return false;
+    }
+
     UserNode* temp = head;
+
+
     while (temp != nullptr) {
         if (temp->username == u) {
             cout << "Username already exists! Please choose another name." << endl;
-            return;
+            return false;
         }
         temp = temp->next;
     }
 
-    UserNode* newUser = new UserNode(u, p, f, ph);
+    UserNode* newUser = new UserNode(u, p, f, ph ,em , a);
+
     if (head == nullptr) {
         head = newUser;
     } else {
@@ -48,6 +66,7 @@ void UserAccount::registerUser(string u, string p, string f, string ph) {
 
     current = newUser;
     cout << "Account created! Welcome, " << current->fullName << "!" << endl;
+    return true;
 }
 
 void UserAccount::login(string u, string p) {
