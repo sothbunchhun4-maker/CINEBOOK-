@@ -27,13 +27,17 @@ void addMovieMenu(MovieList &movies) {
 
 void bookSeatMenu(Auditorium &room, SeatStack &undo) {
     room.showSeats();
-    int r, c;
-
-    cout<<"Enter Row (1-5): ";cin>>r;
+    int c;
+    char r;
+    cout<<"Enter Row (A-E): ";cin>>r;
     cout<<"Enter Column (1-10): ";cin>>c;
 
-    if (room.bookSeat(r - 1, c - 1)) {
-        undo.push(r - 1, c - 1);
+    if(r>='a'&&r<='z'){
+        r=r-32;
+    }
+    int R=r-'A';
+    if (room.bookSeat(R, c - 1)) {
+        undo.push(R, c - 1);
     }
 }
 
@@ -119,6 +123,7 @@ void userAccountMenu(UserAccount &user){
         cout<<"Choose an option: ";cin>>userChoice;
 
         if(userChoice == 1){
+            
             string name, phone, username, password;
             cin.ignore();
             cout<<"Enter Full Name: ";getline(cin, name);
