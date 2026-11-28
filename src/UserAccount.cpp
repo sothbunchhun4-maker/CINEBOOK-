@@ -2,70 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <vector>
 using namespace std;
-
-static string escapeCSVField(const string& input) {
-    string escaped;
-    for (char ch : input) {
-        if (ch == '\n') {
-            escaped += "\\n";
-        } else if (ch == '\r') {
-            continue;
-        } else if (ch == '"') {
-            escaped += "\"\"";
-        } else {
-            escaped += ch;
-        }
-    }
-    return "\"" + escaped + "\"";
-}
-
-static string unescapeNewlines(const string& input) {
-    string out;
-    for (size_t i = 0; i < input.size(); i++) {
-        if (input[i] == '\\' && i + 1 < input.size() && input[i + 1] == 'n') {
-            out += '\n';
-            i++;
-        } else {
-            out += input[i];
-        }
-    }
-    return out;
-}
-
-static vector<string> parseCSVLine(const string& line) {
-    vector<string> fields;
-    string field;
-    bool inQuotes = false;
-
-    for (size_t i = 0; i < line.size(); i++) {
-        char ch = line[i];
-        if (inQuotes) {
-            if (ch == '"') {
-                if (i + 1 < line.size() && line[i + 1] == '"') {
-                    field += '"';
-                    i++;
-                } else {
-                    inQuotes = false;
-                }
-            } else {
-                field += ch;
-            }
-        } else {
-            if (ch == '"') {
-                inQuotes = true;
-            } else if (ch == ',') {
-                fields.push_back(field);
-                field.clear();
-            } else if (ch != '\r') {
-                field += ch;
-            }
-        }
-    }
-    fields.push_back(field);
-    return fields;
-}
 
 static bool isValidEmail(const string& email) {
     size_t atPos = email.find('@');
@@ -76,7 +13,7 @@ static bool isValidEmail(const string& email) {
     if (dotPos == string::npos || dotPos == atPos + 1 || dotPos == email.size() - 1) {
         return false;
     }
-    return email.find(' ') == string::npos;
+    return email.find(' ') == string::npos && email.find(',') == string::npos;
 }
 
 UserNode::UserNode(string u, string p, string f, string em, string ph, int a) {
@@ -113,34 +50,38 @@ void UserAccount::loadUsers() {
     }
 
     string line;
-    bool isFirstLine = true;
-    UserNode* tail = nullptr;
+    getline(file, line); // skip header row
 
+    UserNode* tail = nullptr;
     while (getline(file, line)) {
         if (line.empty()) {
             continue;
         }
-        if (isFirstLine) {
-            isFirstLine = false;
-            continue; // skip header row
-        }
 
-        vector<string> cols = parseCSVLine(line);
-        if (cols.size() < 6) {
+        stringstream ss(line);
+        string u, p, f, em, ph, ageStr, history;
+
+        getline(ss, u, ',');
+        getline(ss, p, ',');
+        getline(ss, f, ',');
+        getline(ss, em, ',');
+        getline(ss, ph, ',');
+        getline(ss, ageStr, ',');
+        getline(ss, history);
+
+        if (u.empty() || ageStr.empty()) {
             continue;
         }
 
         int parsedAge = 0;
         try {
-            parsedAge = stoi(cols[5]);
+            parsedAge = stoi(ageStr);
         } catch (...) {
             continue;
         }
 
-        UserNode* loadedUser = new UserNode(cols[0], cols[1], cols[2], cols[3], cols[4], parsedAge);
-        if (cols.size() >= 7) {
-            loadedUser->bookingHistory = unescapeNewlines(cols[6]);
-        }
+        UserNode* loadedUser = new UserNode(u, p, f, em, ph, parsedAge);
+        loadedUser->bookingHistory = history;
 
         if (head == nullptr) {
             head = loadedUser;
@@ -155,7 +96,7 @@ void UserAccount::loadUsers() {
 }
 
 void UserAccount::saveUsers() {
-    ofstream outfile(fileName, ios::trunc);
+    ofstream outfile(fileName);
     if (!outfile.is_open()) {
         cout << "Error: could not save user data to " << fileName << endl;
         return;
@@ -165,13 +106,13 @@ void UserAccount::saveUsers() {
 
     UserNode* temp = head;
     while (temp != nullptr) {
-        outfile << escapeCSVField(temp->username) << ","
-                << escapeCSVField(temp->password) << ","
-                << escapeCSVField(temp->fullName) << ","
-                << escapeCSVField(temp->email) << ","
-                << escapeCSVField(temp->phone) << ","
+        outfile << temp->username << ","
+                << temp->password << ","
+                << temp->fullName << ","
+                << temp->email << ","
+                << temp->phone << ","
                 << temp->age << ","
-                << escapeCSVField(temp->bookingHistory) << "\n";
+                << temp->bookingHistory << "\n";
         temp = temp->next;
     }
 
@@ -196,6 +137,12 @@ bool UserAccount::registerUser(string u, string p, string f, string em, string p
         return false;
     }
 
+    if (f.find(',') != string::npos || u.find(',') != string::npos ||
+        p.find(',') != string::npos || ph.find(',') != string::npos) {
+        cout << "Registration failed: commas (,) are not allowed." << endl;
+        return false;
+    }
+
     if (!isValidEmail(em)) {
         cout << "Invalid email format! Example: name@example.com" << endl;
         return false;
@@ -203,10 +150,6 @@ bool UserAccount::registerUser(string u, string p, string f, string em, string p
 
     UserNode* temp = head;
     while (temp != nullptr) {
-        if (temp->username == u) {
-            cout << "Username already exists! Please choose another name." << endl;
-            return false;
-        }
         if (temp->email == em) {
             cout << "Email is already registered! Please login or use another email." << endl;
             return false;
@@ -232,17 +175,17 @@ bool UserAccount::registerUser(string u, string p, string f, string em, string p
     return true;
 }
 
-bool UserAccount::login(string u, string p) {
+bool UserAccount::login(string em, string p) {
     UserNode* temp = head;
     while (temp != nullptr) {
-        if (temp->username == u && temp->password == p) {
+        if (temp->email == em && temp->password == p) {
             current = temp;
             cout << "Login successful! Welcome back, " << current->fullName << "!" << endl;
             return true;
         }
         temp = temp->next;
     }
-    cout << "Invalid username or password!" << endl;
+    cout << "Invalid email or password!" << endl;
     return false;
 }
 
@@ -269,17 +212,25 @@ void UserAccount::showProfile() {
     cout << "Age       : " << current->age << endl;
     cout << "Phone     : " << current->phone << endl;
     cout << "_____ Booking History _____" << endl;
-    if (current->bookingHistory == "") {
+    if (current->bookingHistory.empty()) {
         cout << "No tickets booked yet." << endl;
     } else {
-        cout << current->bookingHistory;
+        size_t start = 0, pos;
+        while ((pos = current->bookingHistory.find(" // ", start)) != string::npos) {
+            cout << "- " << current->bookingHistory.substr(start, pos - start) << endl;
+            start = pos + 4;
+        }
+        cout << "- " << current->bookingHistory.substr(start) << endl;
     }
     cout << "___________________________" << endl;
 }
 
 void UserAccount::addHistory(string record) {
     if (current != nullptr) {
-        current->bookingHistory += "- " + record + "\n";
+        if (!current->bookingHistory.empty()) {
+            current->bookingHistory += " // ";
+        }
+        current->bookingHistory += record;
         saveUsers();
     }
 }

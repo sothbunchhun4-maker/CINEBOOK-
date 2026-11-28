@@ -6,6 +6,7 @@ using namespace std;
 
 class UserNode {
 public:
+
     string username;
     string password;
     string fullName;
@@ -32,7 +33,7 @@ public:
     ~UserAccount();
 
     bool registerUser(string u, string p, string f, string em, string ph, int a);
-    bool login(string u, string p);
+    bool login(string em, string p);
     void logout();
     void showProfile();
     void addHistory(string record);

@@ -56,12 +56,12 @@ bool registerPrompt(UserAccount &user) {
 }
 
 bool loginPrompt(UserAccount &user) {
-    string username, password;
-    cout << "Enter Username: ";
-    cin >> username;
+    string email, password;
+    cout << "Enter Email: ";
+    cin >> email;
     cout << "Enter Password: ";
     cin >> password;
-    return user.login(username, password);
+    return user.login(email, password);
 }
 
 void addMovieMenu(MovieList &movies) {
