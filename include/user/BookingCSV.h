@@ -12,7 +12,7 @@ class BookingCSV{
 
     public:
         BookingCSV(string fileName = "bookings.csv");
-        string saveBooking(string name , string email , string phone , int age , string seats , double payment);
+        string saveBooking(string name, string email, string phone, int age, string movie, string showTime, string seats, double payment);
 };
 
 #endif

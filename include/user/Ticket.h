@@ -6,8 +6,8 @@ using namespace std;
 
 class Ticket {
 public:
-    void printReceipt(string title, double price, int duration, string showTime, int totalSeats);
-    string makeRecord(string title, double price, string showTime, int totalSeats);
+    void printReceipt(string bookID, string customerName, string title, double price, int duration, string showTime, string seats, int totalSeats);
+    string makeRecord(string bookID, string title, double price, string showTime, string seats, int totalSeats);
 };
 
 #endif

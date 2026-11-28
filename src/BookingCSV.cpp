@@ -6,6 +6,18 @@
 #include <ctime> //for time
 using namespace std;
 
+static string quoteCSV(const string& value) {
+    string escaped;
+    for (char ch : value) {
+        if (ch == '"') {
+            escaped += "\"\"";
+        } else if (ch != '\r' && ch != '\n') {
+            escaped += ch;
+        }
+    }
+    return "\"" + escaped + "\"";
+}
+
 BookingCSV::BookingCSV(string file){
     fileName = file;
     nextIDCounter = 1001;
@@ -20,9 +32,9 @@ void BookingCSV::initCounter(){
         return;
     }
 
-    string lines = 0;
+    string lines;
     int lineCount = 0;
-    while(getline(file , lines)){
+    while(getline(file, lines)){
         if(!lines.empty()){
             lineCount++;
         }
@@ -31,7 +43,7 @@ void BookingCSV::initCounter(){
     file.close();
 
     if(lineCount > 1){
-        nextIDCounter += (lineCount -1); //skip header row.
+        nextIDCounter += (lineCount - 1); //skip header row.
     }
 
 }
@@ -55,24 +67,33 @@ string BookingCSV::getCurrentDate(){
     return ss.str(); //Extracts the finished text from ss and returns it as a standard C++ string.
 }
 
-string BookingCSV::saveBooking(string name , string email , string phone , int age , string seats , double payment){
-    ofstream outfile(fileName , ios::app);
+string BookingCSV::saveBooking(string name, string email, string phone, int age, string movie, string showTime, string seats, double payment){
+    bool needHeader = true;
+    {
+        ifstream checkFile(fileName);
+        if (checkFile.is_open() && checkFile.peek() != ifstream::traits_type::eof()) {
+            needHeader = false;
+        }
+    }
+
+    ofstream outfile(fileName, ios::app);
     if(!outfile.is_open()){
-        cout<<"Error: could not open"<<fileName<<endl;
+        cout << "Error: could not open " << fileName << endl;
+        return "";
     }
 
-    if(outfile.tellp() == 0){ //// If cursor position is 0, the file is brand new or empty. Ex: zero line on terminal.
-        outfile<<"BookID,Name,Email,Phone,Age,Seats,Payment,PaymentDate\n";
+    if(needHeader){
+        outfile << "BookID,Name,Email,Phone,Age,Movie,ShowTime,Seats,Payment,PaymentDate\n";
     }
 
-    string bookID = "ID" + to_string(nextIDCounter);
+    string bookID = "ID" + to_string(nextIDCounter++);
     string payDate = getCurrentDate();
 
-    outfile << bookID << "," <<name<<
-    "\"," << email <<"," << phone<<
-    "," << age << "," << seats << "," <<
-    fixed << setprecision(2) << payment << // setprecision : set n precision.
-    "," << payDate << "\n";
+    outfile << bookID << "," << quoteCSV(name) << ","
+            << email << "," << phone << "," << age << ","
+            << quoteCSV(movie) << "," << showTime << "," << seats << ","
+            << fixed << setprecision(2) << payment << ","
+            << payDate << "\n";
     
     outfile.close();
     return bookID;
