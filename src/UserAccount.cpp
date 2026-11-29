@@ -58,7 +58,7 @@ void UserAccount::loadUsers() {
             continue;
         }
 
-        stringstream ss(line);
+        stringstream ss(line); //we want to get element line by line.
         string u, p, f, em, ph, ageStr, history;
 
         getline(ss, u, ',');
@@ -75,7 +75,7 @@ void UserAccount::loadUsers() {
 
         int parsedAge = 0;
         try {
-            parsedAge = stoi(ageStr);
+            parsedAge = stoi(ageStr); //convert to string to number.
         } catch (...) {
             continue;
         }
@@ -105,14 +105,14 @@ void UserAccount::saveUsers() {
     outfile << "Username,Password,FullName,Email,Phone,Age,BookingHistory\n";
 
     UserNode* temp = head;
-    while (temp != nullptr) {
-        outfile << temp->username << ","
-                << temp->password << ","
-                << temp->fullName << ","
-                << temp->email << ","
-                << temp->phone << ","
-                << temp->age << ","
-                << temp->bookingHistory << "\n";
+    while (temp!= nullptr) {
+        outfile<<temp->username << ","
+                <<temp->password << ","
+                <<temp->fullName << ","
+                <<temp->email << ","
+                <<temp->phone << ","
+                <<temp->age << ","
+                <<temp->bookingHistory << "\n";
         temp = temp->next;
     }
 
@@ -127,8 +127,8 @@ bool UserAccount::registerUser(string u, string p, string f, string em, string p
             throw(a);
         }
     } catch (int age) {
-        cout << "Access denied - You must be at least 18 years old.\n";
-        cout << "Your age is " << age << endl;
+        cout<<"Access denied - You must be at least 18 years old.\n";
+        cout<<"Your age is "<<age<< endl;
         return false;
     }
 
@@ -141,6 +141,9 @@ bool UserAccount::registerUser(string u, string p, string f, string em, string p
         p.find(',') != string::npos || ph.find(',') != string::npos) {
         cout << "Registration failed: commas (,) are not allowed." << endl;
         return false;
+    //   • f.find(','): Searches inside f (Full Name) for a comma ','.
+    //   • string::npos: Means "not found".
+    //   • != string::npos: Means "IS found" (it is NOT "not found" → a comma exists in the text!).
     }
 
     if (!isValidEmail(em)) {
@@ -223,6 +226,22 @@ void UserAccount::showProfile() {
         cout << "- " << current->bookingHistory.substr(start) << endl;
     }
     cout << "___________________________" << endl;
+
+//  Ex: "Movie A // Movie B // Movie C"
+//   1. Before loop: start = 0
+//   2. Loop 1:
+//       • find(" // ", 0) finds the first " // " at pos = 7.
+//       • substr(0, 7 - 0) cuts 7 chars from index 0 → prints - Movie A.
+//       • start = 7 + 4 = 11 (+4 skips over the 4 characters " // " to land on Movie B).
+//   3. Loop 2:
+//       • find(" // ", 11) finds the next " // " at pos = 18.
+//       • substr(11, 18 - 11) cuts 7 chars from index 11 → prints - Movie B.
+//       • start = 18 + 4 = 22 (+4 skips " // " to land on Movie C).
+//   4. Loop 3:
+//       • find(" // ", 22) finds no more " // " → returns string::npos → loop ends!
+//   5. Line after the loop:
+//       • substr(22) grabs everything from index 22 to the end → prints - Movie C.
+
 }
 
 void UserAccount::addHistory(string record) {
@@ -235,6 +254,6 @@ void UserAccount::addHistory(string record) {
     }
 }
 
-bool UserAccount::isLoggedIn() {
+bool UserAccount::isLoggedIn(){
     return current != nullptr;
 }

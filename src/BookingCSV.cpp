@@ -6,7 +6,7 @@
 #include <ctime> //for time
 using namespace std;
 
-static string quoteCSV(const string& value) {
+static string quoteCSV(const string& value){ //  With static, each .cpp file keeps its own private version, so they never collide.
     string escaped;
     for (char ch : value) {
         if (ch == '"') {
@@ -15,7 +15,15 @@ static string quoteCSV(const string& value) {
             escaped += ch;
         }
     }
-    return "\"" + escaped + "\"";
+    return "\"" + escaped + "\""; // "................."
+
+    // "The ""Boss"""
+    // ↑    │     │ ↑
+    // │    │     │ └── Final single " = cell ENDS here
+    // │    │     └── "" = a normal " inside the text
+    // │    └── "" = a normal " inside the text
+    // └── First single " = cell STARTS here
+
 }
 
 BookingCSV::BookingCSV(string file){
@@ -58,9 +66,9 @@ string BookingCSV::getCurrentDate(){
     stringstream ss; //Creates an invisible text builder in memory.
     //cout that writes into a string variable instead of printing to the console screen.
 
-    ss << (1900 + ltm->tm_year) << "-" << setw(2) << setfill('0') << 
-    (1 + ltm->tm_mon) << "-" << setw(2) << setfill('0') << ltm->tm_mday;
-
+    ss << (1900 + ltm->tm_year) << "-" << setw(2) << setfill('0') << //ltm->tm_year = 126
+    (1 + ltm->tm_mon) << "-" << setw(2) << setfill('0') << ltm->tm_mday; //ltm->tm_mon = current month.,ltm->tm_mday = current day
+    // 1 + ltm->tm_mon  Because C++ counts tm_mon starting from 0 instead of 1 (just like array indexes)
     // Forces single-digit months or days to be 2 characters wide and pads
     // them with a leading 0 (so month 5 becomes 05 instead of 5, keeping every date neatly aligned as 2026-05-09).
 
@@ -72,7 +80,7 @@ string BookingCSV::saveBooking(string name, string email, string phone, int age,
     {
         ifstream checkFile(fileName);
         if (checkFile.is_open() && checkFile.peek() != ifstream::traits_type::eof()) {
-            needHeader = false;
+            needHeader = false; //!= ifstream::traits_type::eof() Means "the file is NOT empty" (it already has text inside).
         }
     }
 
@@ -89,12 +97,12 @@ string BookingCSV::saveBooking(string name, string email, string phone, int age,
     string bookID = "ID" + to_string(nextIDCounter++);
     string payDate = getCurrentDate();
 
-    outfile << bookID << "," << quoteCSV(name) << ","
-            << email << "," << phone << "," << age << ","
-            << quoteCSV(movie) << "," << showTime << "," << seats << ","
-            << fixed << setprecision(2) << payment << ","
-            << payDate << "\n";
-    
+    outfile<<bookID << "," << quoteCSV(name) << ","
+           <<email << "," << phone << "," << age << ","
+           <<quoteCSV(movie) << "," << showTime << "," << seats << ","
+           <<fixed << setprecision(2) << payment << ","
+           <<payDate << "\n";
+       
     outfile.close();
     return bookID;
 }
