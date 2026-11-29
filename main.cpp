@@ -295,12 +295,12 @@ int main() {
             cout << "User: " << user.current->fullName << endl;
         }
         cout << endl;
-        cout << "1. Show All Movies" << endl;
-        cout << "2. Add a New Movie" << endl;
-        cout << "3. Book a Seat" << endl;
-        cout << "4. Undo the Last Seat" << endl;
-        cout << "5. Checkout & Ticket" << endl;
-        cout << "6. User Account" << endl;
+        cout << "1. User Account" << endl;
+        cout << "2. Show All Movies" << endl;
+        cout << "3. Add a New Movie" << endl;
+        cout << "4. Book a Seat" << endl;
+        cout << "5. Undo the Last Seat" << endl;
+        cout << "6. Checkout & Ticket" << endl;
         cout << "7. Exit" << endl;
         cout << endl;
         cout << "Choose an option: ";
@@ -312,7 +312,7 @@ int main() {
 
         switch (choice) {
             case 1:
-                movies.showMovies();
+                userAccountMenu(user);
                 break;
             case 2:
                 addMovieMenu(movies);
@@ -327,7 +327,7 @@ int main() {
                 checkoutMenu(movies, undo, ticket, user, csv);
                 break;
             case 6:
-                userAccountMenu(user);
+                movies.showMovies();
                 break;
             case 7:
                 cout << "Goodbye!" << endl;
