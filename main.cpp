@@ -1,154 +1,142 @@
 #include <iostream>
 #include <string>
 #include <iomanip>
-#include <limits>
+#include <cctype>
+
 #include "BookingCSV.h"
 #include "Movie.h"
 #include "Auditorium.h"
 #include "SeatStack.h"
 #include "Ticket.h"
 #include "UserAccount.h"
-#include <cctype>
 
 using namespace std;
 
-bool readInt(int &value) {
-    if (cin >> value) {
-        return true;
-    }
+// Clear bad input from cin so invalid entries don't break the next prompt
+void clearInput() {
     cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return false;
+    cin.ignore(1000, '\n');
 }
 
-bool readDouble(double &value) {
-    if (cin >> value) {
-        return true;
-    }
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return false;
-}
-
-bool registerPrompt(UserAccount &user) {
+bool promptRegister(UserAccount &user) {
+    string name, email, phone, username, password;
     int age;
-    string name, phone, username, password, email;
 
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cout << "Enter Full Name: ";
+    cin.ignore(1000, '\n');
+    cout << "Full Name: ";
     getline(cin, name);
 
-    cout << "Enter Age: ";
-    while (!readInt(age)) {
-        cout << "Invalid age. Please enter a number: ";
+    cout << "Age: ";
+    while (!(cin >> age)) {
+        clearInput();
+        cout << "Please enter a valid number for age: ";
     }
 
-    cout << "Enter Email: ";
+    cout << "Email: ";
     cin >> email;
-    cout << "Enter Phone: ";
+    cout << "Phone: ";
     cin >> phone;
-    cout << "Enter Username: ";
+    cout << "Username: ";
     cin >> username;
-    cout << "Enter Password: ";
+    cout << "Password: ";
     cin >> password;
 
     return user.registerUser(username, password, name, email, phone, age);
 }
 
-bool loginPrompt(UserAccount &user) {
+bool promptLogin(UserAccount &user) {
     string email, password;
-    cout << "Enter Email: ";
+    cout << "Email: ";
     cin >> email;
-    cout << "Enter Password: ";
+    cout << "Password: ";
     cin >> password;
+
     return user.login(email, password);
 }
 
-void addMovieMenu(MovieList &movies) {
+void addMovie(MovieList &movies) {
     string title;
     double price;
     int duration;
 
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cout << "Enter movie title: ";
+    cin.ignore(1000, '\n');
+    cout << "Movie title: ";
     getline(cin, title);
 
-    cout << "Enter ticket price: ";
-    while (!readDouble(price) || price < 0) {
-        cout << "Invalid price. Please enter a non-negative number: ";
+    cout << "Ticket price ($): ";
+    while (!(cin >> price) || price < 0) {
+        clearInput();
+        cout << "Please enter a valid price (0 or higher): ";
     }
 
-    cout << "Enter duration (mins): ";
-    while (!readInt(duration) || duration <= 0) {
-        cout << "Invalid duration. Please enter a positive number: ";
+    cout << "Duration (mins): ";
+    while (!(cin >> duration) || duration <= 0) {
+        clearInput();
+        cout << "Please enter a positive number of minutes: ";
     }
 
     movies.addMovie(title, price, duration);
-    cout << "Movie added successfully!" << endl;
+    cout << "Movie added!" << endl;
 }
 
-void bookSeatMenu(Auditorium &room, SeatStack &undo) {
+void bookSeat(Auditorium &room, SeatStack &undo) {
     room.showSeats();
-    int c;
-    char r;
+
+    char rowChar;
+    int col;
+
     cout << "Enter Row (A-E): ";
-    cin >> r;
+    cin >> rowChar;
     cout << "Enter Column (1-10): ";
-    if (!readInt(c)) {
+    if (!(cin >> col)) {
+        clearInput();
         cout << "Invalid column!" << endl;
         return;
     }
 
-    r = toupper(static_cast<unsigned char>(r)); //to upper letter.
-
-    int R = r - 'A';
-    if (room.bookSeat(R, c - 1)) {
-        undo.push(R, c - 1);
+    int row = toupper(rowChar) - 'A';
+    if (room.bookSeat(row, col - 1)) {
+        undo.push(row, col - 1);
     }
 }
 
-void undoSeatMenu(Auditorium &room, SeatStack &undo) {
+void undoSeat(Auditorium &room, SeatStack &undo) {
     int r, c;
     if (undo.pop(r, c)) {
         room.cancelSeat(r, c);
     }
 }
 
-void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &user, BookingCSV &csv) {
+void checkout(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &user, BookingCSV &csv) {
     if (undo.isEmpty()) {
-        cout << endl;
-        cout << "You haven't booked any seats yet!" << endl;
+        cout << "\nYou haven't booked any seats yet." << endl;
         return;
     }
 
     if (movies.isEmpty()) {
-        cout << endl;
-        cout << "No movies available! Please add a movie first." << endl;
+        cout << "\nNo movies available. Add a movie first." << endl;
         return;
     }
 
+    // Make sure the customer is signed in before paying
     if (!user.isLoggedIn()) {
-        cout << endl;
-        cout << "Please log in or register (age 18+) to complete checkout." << endl;
+        cout << "\nYou need an account (18+) to finish checkout." << endl;
         cout << "1. Login" << endl;
         cout << "2. Register" << endl;
-        cout << "0. Cancel Checkout" << endl;
+        cout << "0. Cancel" << endl;
         cout << "Choose an option: ";
 
-        int authChoice;
-        if (!readInt(authChoice)) {
+        int authOpt;
+        if (!(cin >> authOpt)) {
+            clearInput();
             cout << "Invalid choice. Checkout cancelled." << endl;
             return;
         }
 
-        if (authChoice == 1) {
-            if (!loginPrompt(user)) {
-                return;
-            }
-        } else if (authChoice == 2) {
-            if (!registerPrompt(user)) {
-                return;
-            }
+        if (authOpt == 1) {
+            if (!promptLogin(user)) return;
+        } else if (authOpt == 2) {
+            if (!promptRegister(user)) return;
         } else {
             cout << "Checkout cancelled." << endl;
             return;
@@ -158,52 +146,50 @@ void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccoun
     movies.showMovies();
 
     int movieNum;
-    cout << "Enter the movie number to checkout: ";
-    if (!readInt(movieNum)) {
+    cout << "Select movie number: ";
+    if (!(cin >> movieNum)) {
+        clearInput();
         cout << "Invalid movie number!" << endl;
         return;
     }
 
-    MovieNode* selected = movies.getMovie(movieNum); //check whether we contain movies or not.
-
+    MovieNode* selected = movies.getMovie(movieNum);
     if (selected == nullptr) {
-        cout << "Invalid movie number!" << endl;
+        cout << "Movie not found!" << endl;
         return;
     }
 
-    string times[4] = {"1:00 PM", "4:00 PM", "7:00 PM", "9:30 PM"};
-    cout << endl;
-    cout << "_____ Available ShowTimes _____" << endl;
-
+    string showTimes[4] = {"1:00 PM", "4:00 PM", "7:00 PM", "9:30 PM"};
+    cout << "\n_____ Available ShowTimes _____" << endl;
     for (int i = 0; i < 4; i++) {
-        cout << i + 1 << ". " << times[i] << endl;
+        cout << i + 1 << ". " << showTimes[i] << endl;
     }
 
-    int timeChoice;
+    int timeOpt;
     cout << "Choose a ShowTime (1-4): ";
-    while (!readInt(timeChoice) || timeChoice < 1 || timeChoice > 4) {
-        cout << "Invalid. Please enter 1-4: ";
+    while (!(cin >> timeOpt) || timeOpt < 1 || timeOpt > 4) {
+        clearInput();
+        cout << "Invalid choice. Pick 1-4: ";
     }
 
-    string selectedTime = times[timeChoice - 1];
-    int totalSeats = undo.count();
+    string chosenTime = showTimes[timeOpt - 1];
+    int seatCount = undo.count();
     string seatList = undo.getFormattedSeats();
-    double totalPayment = selected->price * totalSeats;
+    double total = selected->price * seatCount;
 
-    cout << endl;
-    cout << "_____ Checkout Summary _____" << endl;
+    cout << "\n_____ Checkout Summary _____" << endl;
     cout << "Customer : " << user.current->fullName << " (" << user.current->email << ")" << endl;
     cout << "Movie    : " << selected->title << endl;
-    cout << "ShowTime : " << selectedTime << endl;
-    cout << "Seats    : " << seatList << " (" << totalSeats << " ticket(s))" << endl;
-    cout << "Total    : $" << fixed << setprecision(2) << totalPayment << endl;
+    cout << "ShowTime : " << chosenTime << endl;
+    cout << "Seats    : " << seatList << " (" << seatCount << " ticket(s))" << endl;
+    cout << "Total    : $" << fixed << setprecision(2) << total << endl;
     cout << "____________________________" << endl;
 
     char confirm;
     cout << "Confirm payment? (Y/N): ";
     cin >> confirm;
-    if (toupper(static_cast<unsigned char>(confirm)) != 'Y') {
-        cout << "Checkout cancelled. Your seats are still reserved." << endl;
+    if (toupper(confirm) != 'Y') {
+        cout << "Checkout cancelled. Your seats are still held." << endl;
         return;
     }
 
@@ -213,33 +199,31 @@ void checkoutMenu(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccoun
         user.current->phone,
         user.current->age,
         selected->title,
-        selectedTime,
+        chosenTime,
         seatList,
-        totalPayment
+        total
     );
 
     if (bookID.empty()) {
-        cout << "Failed to save booking! Please try again." << endl;
+        cout << "Could not save booking. Please try again." << endl;
         return;
     }
 
-    ticket.printReceipt(bookID, user.current->fullName, selected->title, selected->price, selected->duration, selectedTime, seatList, totalSeats);
-    cout << "Booking saved to CSV! Booking ID: " << bookID << endl;
+    ticket.printReceipt(bookID, user.current->fullName, selected->title, selected->price, selected->duration, chosenTime, seatList, seatCount);
+    cout << "Booking saved! ID: " << bookID << endl;
 
-    string record = ticket.makeRecord(bookID, selected->title, selected->price, selectedTime, seatList, totalSeats);
+    string record = ticket.makeRecord(bookID, selected->title, selected->price, chosenTime, seatList, seatCount);
     user.addHistory(record);
-
     undo.clear();
 }
 
-void userAccountMenu(UserAccount &user) {
-    int userChoice = 0;
-    while (userChoice != 5) {
-        cout << endl;
-        cout << "_____ User Account _____" << endl;
+void accountMenu(UserAccount &user) {
+    int opt = 0;
 
+    while (opt != 5) {
+        cout << "\n_____ User Account _____" << endl;
         if (user.isLoggedIn()) {
-            cout << "Logged in as: " << user.current->fullName << " (@" << user.current->username << ")" << endl;
+            cout << "Signed in as: " << user.current->fullName << " (@" << user.current->username << ")" << endl;
         }
 
         cout << "1. Register" << endl;
@@ -249,31 +233,32 @@ void userAccountMenu(UserAccount &user) {
         cout << "5. Back to Main Menu" << endl;
         cout << "Choose an option: ";
 
-        if (!readInt(userChoice)) {
-            cout << "Invalid choice. Please enter 1-5." << endl;
+        if (!(cin >> opt)) {
+            clearInput();
+            cout << "Invalid choice. Enter 1-5." << endl;
             continue;
         }
 
-        if (userChoice == 1) {
+        if (opt == 1) {
             if (user.isLoggedIn()) {
-                cout << "You are already logged in as " << user.current->fullName << ". Please logout first to register a new account." << endl;
+                cout << "Already signed in as " << user.current->fullName << ". Logout first to register." << endl;
             } else {
-                registerPrompt(user);
+                promptRegister(user);
             }
-        } else if (userChoice == 2) {
+        } else if (opt == 2) {
             if (user.isLoggedIn()) {
-                cout << "You are already logged in as " << user.current->fullName << ". Please logout first to switch accounts." << endl;
+                cout << "Already signed in as " << user.current->fullName << ". Logout first to switch accounts." << endl;
             } else {
-                loginPrompt(user);
+                promptLogin(user);
             }
-        } else if (userChoice == 3) {
+        } else if (opt == 3) {
             user.showProfile();
-        } else if (userChoice == 4) {
+        } else if (opt == 4) {
             user.logout();
-        } else if (userChoice == 5) {
-            cout << "Returning to Main Menu..." << endl;
+        } else if (opt == 5) {
+            cout << "Back to main menu..." << endl;
         } else {
-            cout << "Invalid choice. Please enter 1-5." << endl;
+            cout << "Invalid choice. Enter 1-5." << endl;
         }
     }
 }
@@ -289,8 +274,7 @@ int main() {
     int choice = 0;
 
     while (choice != 7) {
-        cout << endl;
-        cout << "_____ CINEBOOK MENU _____" << endl;
+        cout << "\n_____ CINEBOOK MENU _____" << endl;
         if (user.isLoggedIn()) {
             cout << "User: " << user.current->fullName << endl;
         }
@@ -302,39 +286,41 @@ int main() {
         cout << "5. Undo the Last Seat" << endl;
         cout << "6. Checkout & Ticket" << endl;
         cout << "7. Exit" << endl;
-        cout << endl;
-        cout << "Choose an option: ";
+        cout << "\nChoose an option: ";
 
-        if (!readInt(choice)) {
-            cout << "Invalid input. Please enter a number 1-7." << endl;
+        if (!(cin >> choice)) {
+            clearInput();
+            cout << "Please enter a number from 1 to 7." << endl;
             continue;
         }
 
         switch (choice) {
             case 1:
-                userAccountMenu(user);
+                accountMenu(user);
                 break;
             case 2:
-                addMovieMenu(movies);
+                movies.showMovies();
                 break;
             case 3:
-                bookSeatMenu(room, undo);
+                addMovie(movies);
                 break;
             case 4:
-                undoSeatMenu(room, undo);
+                bookSeat(room, undo);
                 break;
             case 5:
-                checkoutMenu(movies, undo, ticket, user, csv);
+                undoSeat(room, undo);
                 break;
             case 6:
-                movies.showMovies();
+                checkout(movies, undo, ticket, user, csv);
                 break;
             case 7:
                 cout << "Goodbye!" << endl;
                 break;
             default:
-                cout << "Invalid choice. Please try again." << endl;
+                cout << "Invalid choice. Try again." << endl;
                 break;
         }
     }
+
+    return 0;
 }
