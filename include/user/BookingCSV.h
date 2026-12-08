@@ -11,7 +11,7 @@ class BookingCSV{
     void initCounter();
 
     public:
-        BookingCSV(string fileName = "bookings.csv");
+        BookingCSV(string fileName = "data/bookings.csv");
         string saveBooking(string name, string email, string phone, int age, string movie, string showTime, string seats, double payment);
 };
 

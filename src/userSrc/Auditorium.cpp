@@ -47,3 +47,23 @@ void Auditorium::cancelSeat(int r, int c) {
     seats[r][c] = 'O';
     cout << "Undo success! Seat [" <<(char)('A'+r)<< "][" << c + 1 << "] is available again." << endl;
 }
+
+void Auditorium::resetSeats() {
+    for (int r = 0; r < 5; r++) {
+        for (int c = 0; c < 10; c++) {
+            seats[r][c] = 'O';
+        }
+    }
+}
+
+int Auditorium::countBookedSeats() {
+    int booked = 0;
+    for (int r = 0; r < 5; r++) {
+        for (int c = 0; c < 10; c++) {
+            if (seats[r][c] == 'X') {
+                booked++;
+            }
+        }
+    }
+    return booked;
+}

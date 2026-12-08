@@ -10,6 +10,8 @@ public:
     void showSeats();
     bool bookSeat(int r, int c);
     void cancelSeat(int r, int c);
+    void resetSeats();
+    int countBookedSeats();
 };
 
 #endif
