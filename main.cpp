@@ -9,6 +9,8 @@
 #include "SeatStack.h"
 #include "Ticket.h"
 #include "UserAccount.h"
+#include "Admin.h"
+#include "BookingReport.h"
 
 using namespace std;
 
@@ -54,31 +56,6 @@ bool promptLogin(UserAccount &user) {
     return user.login(email, password);
 }
 
-void addMovie(MovieList &movies) {
-    string title;
-    double price;
-    int duration;
-
-    cin.ignore(1000, '\n');
-    cout << "Movie title: ";
-    getline(cin, title);
-
-    cout << "Ticket price ($): ";
-    while (!(cin >> price) || price < 0) {
-        clearInput();
-        cout << "Please enter a valid price (0 or higher): ";
-    }
-
-    cout << "Duration (mins): ";
-    while (!(cin >> duration) || duration <= 0) {
-        clearInput();
-        cout << "Please enter a positive number of minutes: ";
-    }
-
-    movies.addMovie(title, price, duration);
-    cout << "Movie added!" << endl;
-}
-
 void bookSeat(Auditorium &room, SeatStack &undo) {
     room.showSeats();
 
@@ -114,7 +91,7 @@ void checkout(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &u
     }
 
     if (movies.isEmpty()) {
-        cout << "\nNo movies available. Add a movie first." << endl;
+        cout << "\nNo movies available. Ask an admin to add a movie first." << endl;
         return;
     }
 
@@ -263,6 +240,118 @@ void accountMenu(UserAccount &user) {
     }
 }
 
+void adminMenu(Admin &admin, MovieList &movies, Auditorium &room, SeatStack &undo, UserAccount &user, BookingReport &report) {
+    if (!admin.isLoggedIn()) {
+        cout << "\n_____ Admin Access _____" << endl;
+        cout << "1. Admin Login" << endl;
+        cout << "2. Register New Admin" << endl;
+        cout << "0. Back to Main Menu" << endl;
+        cout << "Choose an option: ";
+
+        int accessOpt;
+        if (!(cin >> accessOpt)) {
+            clearInput();
+            cout << "Invalid choice." << endl;
+            return;
+        }
+
+        if (accessOpt == 1) {
+            string username, password;
+            cout << "\n_____ Admin Login _____" << endl;
+            cout << "Username: ";
+            cin >> username;
+            cout << "Password: ";
+            cin >> password;
+
+            if (!admin.login(username, password)) {
+                return;
+            }
+        } else if (accessOpt == 2) {
+            cout << "\n_____ Register Admin _____" << endl;
+            if (!admin.addAdmin(true)) {
+                return;
+            }
+        } else {
+            return;
+        }
+    }
+
+    int opt = 0;
+    while (opt != 13) {
+        cout << "\n_____ ADMIN PANEL (" << admin.getCurrentAdmin() << ") _____" << endl;
+        cout << "1. Show All Movies" << endl;
+        cout << "2. Add a New Movie" << endl;
+        cout << "3. Edit a Movie" << endl;
+        cout << "4. Delete a Movie" << endl;
+        cout << "5. Seat Map & Summary" << endl;
+        cout << "6. Reset All Seats" << endl;
+        cout << "7. View All Users" << endl;
+        cout << "8. View All Bookings" << endl;
+        cout << "9. Search Booking by ID" << endl;
+        cout << "10. Sales Summary" << endl;
+        cout << "11. Add New Admin" << endl;
+        cout << "12. Change Admin Password" << endl;
+        cout << "13. Logout & Back to Main Menu" << endl;
+        cout << "Choose an option: ";
+
+        if (!(cin >> opt)) {
+            clearInput();
+            cout << "Invalid choice. Enter 1-13." << endl;
+            continue;
+        }
+
+        switch (opt) {
+            case 1:
+                movies.showMovies();
+                break;
+            case 2:
+                admin.addMovie(movies);
+                break;
+            case 3:
+                admin.editMovie(movies);
+                break;
+            case 4:
+                admin.deleteMovie(movies);
+                break;
+            case 5:
+                admin.showSeatSummary(room);
+                break;
+            case 6:
+                admin.resetAuditorium(room, undo);
+                break;
+            case 7:
+                admin.viewAllUsers(user);
+                break;
+            case 8:
+                report.showAllBookings();
+                break;
+            case 9: {
+                string bookID;
+                cout << "Enter Booking ID (e.g. ID1001): ";
+                cin >> bookID;
+                report.searchBookingByID(bookID);
+                break;
+            }
+            case 10:
+                report.showRevenueSummary();
+                break;
+            case 11:
+                admin.addAdmin();
+                break;
+            case 12:
+                admin.changePassword();
+                break;
+            case 13:
+                admin.logout();
+                cout << "Back to main menu..." << endl;
+                break;
+            default:
+                cout << "Invalid choice. Enter 1-13." << endl;
+                break;
+        }
+    }
+}
+
 int main() {
     MovieList movies;
     Auditorium room;
@@ -270,6 +359,8 @@ int main() {
     Ticket ticket;
     UserAccount user;
     BookingCSV csv;
+    Admin admin;
+    BookingReport report;
 
     int choice = 0;
 
@@ -281,10 +372,10 @@ int main() {
         cout << endl;
         cout << "1. User Account" << endl;
         cout << "2. Show All Movies" << endl;
-        cout << "3. Add a New Movie" << endl;
-        cout << "4. Book a Seat" << endl;
-        cout << "5. Undo the Last Seat" << endl;
-        cout << "6. Checkout & Ticket" << endl;
+        cout << "3. Book a Seat" << endl;
+        cout << "4. Undo the Last Seat" << endl;
+        cout << "5. Checkout & Ticket" << endl;
+        cout << "6. Admin Panel" << endl;
         cout << "7. Exit" << endl;
         cout << "\nChoose an option: ";
 
@@ -302,16 +393,16 @@ int main() {
                 movies.showMovies();
                 break;
             case 3:
-                addMovie(movies);
-                break;
-            case 4:
                 bookSeat(room, undo);
                 break;
-            case 5:
+            case 4:
                 undoSeat(room, undo);
                 break;
-            case 6:
+            case 5:
                 checkout(movies, undo, ticket, user, csv);
+                break;
+            case 6:
+                adminMenu(admin, movies, room, undo, user, report);
                 break;
             case 7:
                 cout << "Goodbye!" << endl;

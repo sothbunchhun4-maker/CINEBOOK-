@@ -4,6 +4,7 @@
 #include <iomanip> //for setw(n) : set width n space;
 #include <sstream> //for stringstream
 #include <ctime> //for time
+#include <filesystem>
 using namespace std;
 
 static string quoteCSV(const string& value){ //  With static, each .cpp file keeps its own private version, so they never collide.
@@ -37,6 +38,15 @@ void BookingCSV::initCounter(){
     ifstream file(fileName);
 
     if(!file.is_open()){
+        filesystem::path p(fileName);
+        if (p.has_parent_path()) {
+            filesystem::create_directories(p.parent_path());
+        }
+        ofstream outfile(fileName);
+        if (outfile.is_open()) {
+            outfile << "BookID,Name,Email,Phone,Age,Movie,ShowTime,Seats,Payment,PaymentDate\n";
+            outfile.close();
+        }
         return;
     }
 
@@ -82,6 +92,11 @@ string BookingCSV::saveBooking(string name, string email, string phone, int age,
         if (checkFile.is_open() && checkFile.peek() != ifstream::traits_type::eof()) {
             needHeader = false; //!= ifstream::traits_type::eof() Means "the file is NOT empty" (it already has text inside).
         }
+    }
+
+    filesystem::path p(fileName);
+    if (p.has_parent_path()) {
+        filesystem::create_directories(p.parent_path());
     }
 
     ofstream outfile(fileName, ios::app);

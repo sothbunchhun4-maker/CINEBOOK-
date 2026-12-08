@@ -1,14 +1,28 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude -Iinclude/user -Iinclude/admin
-TARGET = cinebook
-SRCS = main.cpp src/Movie.cpp src/Auditorium.cpp src/SeatStack.cpp src/Ticket.cpp src/UserAccount.cpp src/BookingCSV.cpp
+TARGET = cinebook.exe
+
+SRCS = main.cpp \
+       src/userSrc/Movie.cpp \
+       src/userSrc/Auditorium.cpp \
+       src/userSrc/SeatStack.cpp \
+       src/userSrc/Ticket.cpp \
+       src/userSrc/UserAccount.cpp \
+       src/userSrc/BookingCSV.cpp \
+       src/adminSrc/Admin.cpp \
+       src/adminSrc/BookingReport.cpp
+
+HDRS = $(wildcard include/user/*.h include/admin/*.h)
 
 all: $(TARGET)
 
-$(TARGET): $(SRCS)
+$(TARGET): $(SRCS) $(HDRS)
 	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
 
-clean:
-	rm -f $(TARGET) $(TARGET).exe *.o src/*.o
+run: $(TARGET)
+	./$(TARGET)
 
-.PHONY: all clean
+clean:
+	rm -f $(TARGET) cinebook *.o src/userSrc/*.o src/adminSrc/*.o
+
+.PHONY: all run clean

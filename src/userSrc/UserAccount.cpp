@@ -2,6 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <filesystem>
 using namespace std;
 
 static bool isValidEmail(const string& email) {
@@ -46,6 +47,7 @@ UserAccount::~UserAccount() {
 void UserAccount::loadUsers() {
     ifstream file(fileName);
     if (!file.is_open()) {
+        saveUsers(); // create empty users.csv with header row
         return;
     }
 
@@ -96,6 +98,11 @@ void UserAccount::loadUsers() {
 }
 
 void UserAccount::saveUsers() {
+    filesystem::path p(fileName);
+    if (p.has_parent_path()) {
+        filesystem::create_directories(p.parent_path());
+    }
+
     ofstream outfile(fileName);
     if (!outfile.is_open()) {
         cout << "Error: could not save user data to " << fileName << endl;

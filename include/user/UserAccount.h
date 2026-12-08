@@ -29,7 +29,7 @@ public:
     UserNode* head;
     UserNode* current;
 
-    UserAccount(string file = "users.csv");
+    UserAccount(string file = "data/users.csv");
     ~UserAccount();
 
     bool registerUser(string u, string p, string f, string em, string ph, int a);
