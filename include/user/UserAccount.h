@@ -6,6 +6,7 @@ using namespace std;
 
 class UserNode {
 public:
+
     string username;
     string password;
     string fullName;
@@ -19,15 +20,20 @@ public:
 };
 
 class UserAccount {
+private:
+    string fileName;
+    void loadUsers();
+    void saveUsers();
+
 public:
     UserNode* head;
     UserNode* current;
 
-    UserAccount();
+    UserAccount(string file = "users.csv");
     ~UserAccount();
 
-    bool registerUser(string u, string p, string f, string em ,string ph , int a);
-    void login(string u, string p);
+    bool registerUser(string u, string p, string f, string em, string ph, int a);
+    bool login(string em, string p);
     void logout();
     void showProfile();
     void addHistory(string record);

@@ -22,18 +22,19 @@ MovieList::~MovieList() {
     }
 }
 
-void MovieList::addMovie(string title, double price, int duration) {
+void MovieList::addMovie(string title, double price, int duration){
     MovieNode* newMovie = new MovieNode(title, price, duration);
 
-    if (head == nullptr) {
+    if (head == nullptr){
         head = newMovie;
     } else {
         MovieNode* temp = head;
-        while (temp->next != nullptr) {
+        while (temp->next != nullptr){
             temp = temp->next;
         }
         temp->next = newMovie;
     }
+
 }
 
 void MovieList::showMovies() {
@@ -50,7 +51,8 @@ void MovieList::showMovies() {
     cout << endl;
     MovieNode* temp = head;
     int count = 1;
-    while (temp != nullptr) {
+
+    while (temp != nullptr){
         cout << count << ". " << temp->title << " ($" << temp->price << ") - "
              << temp->duration << " mins" << endl;
         temp = temp->next;
@@ -58,7 +60,7 @@ void MovieList::showMovies() {
     }
 }
 
-MovieNode* MovieList::getMovie(int movieNum) {
+MovieNode* MovieList::getMovie(int movieNum){
     MovieNode* temp = head;
     int count = 1;
     while (temp != nullptr) {
@@ -67,7 +69,7 @@ MovieNode* MovieList::getMovie(int movieNum) {
         }
         temp = temp->next;
         count++;
-    }
+    } //   • return temp; → Return the pointer to Interstellar so main.cpp can access selected->title, selected->price, and selected->duration.
     return nullptr;
 }
 
