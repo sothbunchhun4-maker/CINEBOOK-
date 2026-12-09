@@ -264,7 +264,8 @@ _____ Thank You! Enjoy _____
 
 ## Contributors
 
-- **sothbunchhun4-maker (Bunchhun)**
-- **ornvitou (Vitou)**
+- **sothbunchhun4-maker (Bunchhun)
+- **ornvitou (Vitou)
+- **hongbunheng (Bunheng)
 
 Repository: [github.com/sothbunchhun4-maker/CINEBOOK-](https://github.com/sothbunchhun4-maker/CINEBOOK-)
