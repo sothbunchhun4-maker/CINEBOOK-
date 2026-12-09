@@ -137,7 +137,7 @@ void checkout(MovieList &movies, SeatStack &undo, Ticket &ticket, UserAccount &u
     }
 
     string showTimes[4] = {"1:00 PM", "4:00 PM", "7:00 PM", "9:30 PM"};
-    cout << "\n_____ Available ShowTimes _____" << endl;
+    cout << "\n_____ Available ShowTimes _____\n" << endl;
     for (int i = 0; i < 4; i++) {
         cout << i + 1 << ". " << showTimes[i] << endl;
     }
