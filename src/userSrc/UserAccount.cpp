@@ -2,7 +2,6 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <filesystem>
 using namespace std;
 
 static bool isValidEmail(const string& email) {
@@ -98,14 +97,9 @@ void UserAccount::loadUsers() {
 }
 
 void UserAccount::saveUsers() {
-    filesystem::path p(fileName);
-    if (p.has_parent_path()) {
-        filesystem::create_directories(p.parent_path());
-    }
-
     ofstream outfile(fileName);
     if (!outfile.is_open()) {
-        cout << "Error: could not save user data to " << fileName << endl;
+        cout << "Error: could not save user data to " << fileName << " (make sure the data/ folder exists)." << endl;
         return;
     }
 

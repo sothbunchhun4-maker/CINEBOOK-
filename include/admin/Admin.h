@@ -9,7 +9,8 @@
 #include "UserAccount.h"
 using namespace std;
 
-struct AdminAccount {
+class AdminAccount {
+    public:
     string username;
     string password;
 };
@@ -20,6 +21,10 @@ private:
     vector<AdminAccount> admins;
     string currentAdmin;
     bool loggedIn;
+
+//   • Unknown size at compile time: We don't know how many admins will be in
+//   data/admins.csv or registered later. Unlike a fixed array (AdminAccount admins[10]),
+//   vector grows automatically whenever admins.push_back(...) is called.
 
     void loadAdmins();
     void saveAdmins();
