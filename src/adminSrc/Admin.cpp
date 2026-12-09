@@ -2,13 +2,12 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <filesystem>
 #include <cctype>
 using namespace std;
 
 static void clearBadInput() {
     cin.clear();
-    cin.ignore(1000, '\n');
+    cin.ignore(100, '\n');
 }
 
 Admin::Admin(string file) {
@@ -28,11 +27,14 @@ void Admin::loadAdmins() {
             if (line.empty()) continue;
             if (line.back() == '\r') line.pop_back();
 
+            // .back() is a built-in std::string (and std::vector) function that returns the last element — for a string, that's the last character.
+            //If the last character of line is a hidden Windows carriage return ('\r'), pop_back() 
+            //deletes it so "admin123\r" becomes clean "admin123"
+            
             stringstream ss(line);
             string u, p;
             getline(ss, u, ',');
             getline(ss, p);
-
             if (!u.empty() && !p.empty()) {
                 admins.push_back({u, p});
             }
@@ -48,19 +50,14 @@ void Admin::loadAdmins() {
 }
 
 void Admin::saveAdmins() {
-    filesystem::path p(fileName);
-    if (p.has_parent_path()) {
-        filesystem::create_directories(p.parent_path());
-    }
-
     ofstream outfile(fileName);
     if (!outfile.is_open()) {
-        cout << "Error: could not save admin data to " << fileName << endl;
+        cout << "Error: could not save admin data to " << fileName << " (make sure the data/ folder exists)." << endl;
         return;
     }
 
     outfile << "Username,Password\n";
-    for (const AdminAccount &acc : admins) {
+     for (const AdminAccount &acc : admins) {
         outfile << acc.username << "," << acc.password << "\n";
     }
 
@@ -99,10 +96,8 @@ string Admin::getCurrentAdmin() {
 
 bool Admin::addAdmin(bool autoLogin) {
     string username, password;
-    cout << "New Admin Username: ";
-    cin >> username;
-    cout << "New Admin Password: ";
-    cin >> password;
+    cout << "New Admin Username: "; cin >> username;
+    cout << "New Admin Password: "; cin >> password;
 
     if (username.find(',') != string::npos || password.find(',') != string::npos) {
         cout << "Failed: commas (,) are not allowed." << endl;
@@ -127,12 +122,11 @@ bool Admin::addAdmin(bool autoLogin) {
     return true;
 }
 
-void Admin::changePassword() {
+void Admin::changePassword(){
     if (!loggedIn) return;
 
     string oldPass, newPass;
-    cout << "Current Password: ";
-    cin >> oldPass;
+    cout << "Current Password: "; cin >> oldPass;
 
     for (AdminAccount &acc : admins) {
         if (acc.username == currentAdmin) {
@@ -141,8 +135,7 @@ void Admin::changePassword() {
                 return;
             }
 
-            cout << "New Password: ";
-            cin >> newPass;
+            cout << "New Password: "; cin >> newPass;
             if (newPass.find(',') != string::npos) {
                 cout << "Failed: commas (,) are not allowed." << endl;
                 return;
@@ -161,7 +154,7 @@ void Admin::addMovie(MovieList &movies) {
     double price;
     int duration;
 
-    cin.ignore(1000, '\n');
+    cin.ignore(100, '\n');
     cout << "Movie title: ";
     getline(cin, title);
 
@@ -212,7 +205,7 @@ void Admin::editMovie(MovieList &movies) {
     double newPrice;
     int newDuration;
 
-    cin.ignore(1000, '\n');
+    cin.ignore(100, '\n');
     cout << "New title (current: " << selected->title << "): ";
     getline(cin, newTitle);
     if (newTitle.empty()) {
@@ -261,8 +254,7 @@ void Admin::deleteMovie(MovieList &movies) {
     }
 
     char confirm;
-    cout << "Delete \"" << selected->title << "\"? (Y/N): ";
-    cin >> confirm;
+    cout << "Delete \"" << selected->title << "\"? (Y/N): " ;cin >> confirm;
 
     if (toupper(confirm) != 'Y') {
         cout << "Delete cancelled." << endl;
@@ -289,8 +281,7 @@ void Admin::showSeatSummary(Auditorium &room) {
 
 void Admin::resetAuditorium(Auditorium &room, SeatStack &undo) {
     char confirm;
-    cout << "Reset all seats to available? (Y/N): ";
-    cin >> confirm;
+    cout << "Reset all seats to available? (Y/N): "; cin >> confirm;
 
     if (toupper(confirm) != 'Y') {
         cout << "Reset cancelled." << endl;

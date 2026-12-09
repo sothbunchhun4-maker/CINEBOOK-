@@ -2,7 +2,6 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-#include <filesystem>
 using namespace std;
 
 MovieNode::MovieNode(string t, double p, int d) {
@@ -79,14 +78,9 @@ void MovieList::loadMovies() {
 }
 
 void MovieList::saveMovies() {
-    filesystem::path p(fileName);
-    if (p.has_parent_path()) {
-        filesystem::create_directories(p.parent_path());
-    }
-
     ofstream outfile(fileName);
     if (!outfile.is_open()) {
-        cout << "Error: could not save movies to " << fileName << endl;
+        cout << "Error: could not save movies to " << fileName << " (make sure the data/ folder exists)." << endl;
         return;
     }
 
